@@ -1,0 +1,23 @@
+{
+  "corpus": "httpx 0.29.0",
+  "files": 23,
+  "chunks": 300,
+  "questions": 25,
+  "results": {
+    "bm25": {
+      "recall@1": 0.88,
+      "recall@5": 1.0,
+      "mrr": 0.933
+    },
+    "vector": {
+      "recall@1": 0.84,
+      "recall@5": 1.0,
+      "mrr": 0.92
+    },
+    "hybrid": {
+      "recall@1": 0.92,
+      "recall@5": 1.0,
+      "mrr": 0.953
+    }
+  }
+}
