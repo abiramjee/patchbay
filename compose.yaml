@@ -1,0 +1,10 @@
+services:
+  patchbay:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [data:/srv/data]
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-llama3.2:1b}
+volumes:
+  data:

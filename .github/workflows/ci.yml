@@ -1,0 +1,37 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -r backend/requirements-dev.txt pip-audit
+      - run: ruff check backend scripts
+      - run: pytest -q
+      - run: python scripts/evaluate_search.py --check
+      - run: pip-audit -r backend/requirements.txt
+      - run: npm ci
+        working-directory: frontend
+      - run: npm audit --audit-level=high && npm test && npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium && npm run e2e
+        working-directory: frontend
+        env: { PYTHON: python }
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t patchbay .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name pb -p 8000:8000 patchbay
+          for i in $(seq 30); do curl -fs localhost:8000/api/health && break; sleep 1; done
+          curl -fs localhost:8000/ | grep -q '<title>Patchbay</title>'
